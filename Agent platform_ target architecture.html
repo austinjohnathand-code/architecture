@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent platform: target architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{--bg:#EEF1F4;--pn:#fff;--ink:#16212C;--mu:#556574;--ln:#C9D2DB;--core:#0B5C73;--id:#5B3FA6;--edge:#8A5A00;--ext:#4A5A68;--sel:#E3F1F6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D141B;--pn:#151F29;--ink:#E4EBF1;--mu:#94A4B3;--ln:#2A3947;--core:#5CC3DE;--id:#B7A2F2;--edge:#F0B45E;--ext:#9FB0BF;--sel:#16303A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D141B;--pn:#151F29;--ink:#E4EBF1;--mu:#94A4B3;--ln:#2A3947;--core:#5CC3DE;--id:#B7A2F2;--edge:#F0B45E;--ext:#9FB0BF;--sel:#16303A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--mu);margin:0 0 18px;max-width:70ch}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#tabs button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+#tabs button[aria-pressed="true"]{background:var(--core);border-color:var(--core);color:var(--bg);font-weight:500}
+button:focus-visible{outline:2px solid var(--core);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.tier{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.tl h2{font-size:14px;font-weight:600;margin:0}.tl p{font-size:12.5px;color:var(--mu);margin:2px 0 0;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.nd{position:relative;flex:1 1 180px;max-width:250px;text-align:left;font:inherit;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:6px;padding:8px 36px 8px 10px;cursor:pointer;transition:opacity .15s}
+.nd b{display:block;font-weight:600;font-size:14px}.nd span{display:block;font-size:12.5px;color:var(--mu);line-height:1.35}
+.nd em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:4px;padding:0 4px}
+.nd.on{background:var(--sel);border-color:var(--c)}.nd.dim{opacity:.32}
+.core{--c:var(--core)}.id{--c:var(--id)}.edge{--c:var(--edge)}.ext{--c:var(--ext)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mu);padding-top:12px;border-top:1px solid var(--ln)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.side{display:grid;gap:12px;position:sticky;top:12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.card h3{font-size:15px;margin:0 0 8px}
+ol{margin:0;padding-left:20px;font-size:13.5px}li{margin-bottom:6px}
+dt{font-weight:600;font-size:13px;margin-top:8px}dd{margin:2px 0 0;font-size:13.5px;color:var(--mu)}
+.hint{margin:0;color:var(--mu);font-size:13.5px}
+.acc{margin-top:28px;border-top:1px solid var(--ln);padding-top:18px}
+.acc h2{font-size:19px;margin:0 0 4px}.acc>p{color:var(--mu);margin:0 0 14px;max-width:75ch}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.three div{border-left:3px solid var(--id);padding:2px 0 2px 10px;font-size:13.5px}.three b{display:block}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cg h3{font-size:13.5px;margin:0 0 6px}
+pre{margin:0;overflow-x:auto;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:10px;font:12px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
+@media(max-width:940px){.main{grid-template-columns:1fr}.side{position:static}.cg,.three{grid-template-columns:1fr}}
+@media(max-width:640px){.tier{grid-template-columns:1fr;gap:8px}.nd{max-width:none}}
+@media(prefers-reduced-motion:reduce){.nd{transition:none}}
+</style></head><body><div class="w">
+<h1>Agent platform: target architecture</h1>
+<p class="lede">One session log, thin voice, a gateway that enforces, and domains in the registry. Pick a flow to see which components it touches, or select any component for its contract. P1–P5 marks the build phase.</p>
+<div id="tabs" role="group" aria-label="Flows"></div>
+<div class="main">
+<div><div id="tiers"></div>
+<div class="lg"><span class="core"><i></i>Platform core</span><span class="id"><i></i>Identity and policy</span><span class="edge"><i></i>Device or network edge</span><span class="ext"><i></i>Team-owned or external</span></div></div>
+<aside class="side"><div class="card" id="steps"></div><div class="card" id="detail" aria-live="polite"></div></aside>
+</div>
+<section class="acc"><h2>Who can reach which agent</h2>
+<p>Every agent, tool and card blueprint belongs to a domain. Access is checked three times, so a hit in search never counts as permission.</p>
+<div class="three"><div><b>1. Discovery</b>The registry only returns records in domains where the person’s groups hold a grant, up to their risk ceiling.</div><div><b>2. Invocation</b>The policy service re-checks the call and signs a short-lived assertion for the chosen agent.</div><div><b>3. Data</b>The MCP server validates the assertion and enforces row-level security as that person.</div></div>
+<div class="cg"><div><h3>Registry record</h3><pre>{
+  "id": "finance.invoice-agent",
+  "kind": "a2a",
+  "domain": "finance",
+  "owner": "team-fin-platform",
+  "allowed_roles": ["fin-analyst","fin-admin"],
+  "risk_tier": "read",
+  "catalog_version": "1.2",
+  "input_modes": ["text","voice","image"],
+  "health": "/healthz"
+}</pre></div>
+<div><h3>Domain grants</h3><pre>finance:
+  owner: team-fin-platform
+  grants:
+    fin-analyst: read
+    fin-admin:   write
+  destructive: card + click only
+hr:
+  owner: team-hr-tech
+  grants:
+    all-staff:  read  # own rows (RLS)
+    hr-partner: write</pre></div>
+<div><h3>MCP tool and assertion</h3><pre>{
+  "tool": "approve_wire_transfer",
+  "domain": "finance",
+  "risk_tier": "destructive",
+  "confirm": "card"
+}
+// per-call assertion, about 60s
+{ "sub": "u123", "act": "react-gateway",
+  "aud": "finance.invoice-agent",
+  "sid": "s-81", "exp": "+60s" }</pre></div></div></section>
+</div>
+<script>
+const TI=[["Devices","User hardware and the MFE"],["Edge and voice","Platform team"],["Core","Platform team"],["Registry and domains","Platform team runs it; domain teams own their records"],["Domain teams","Each team owns its agents and MCP servers"]];
+const N=[
+{i:"mfe",t:0,k:"core",p:1,n:"Web MFE",s:"SSE + WebRTC, A2UI renderer",o:"Renders A2UI cards from a versioned catalog. Sends userAction with cardId, version and an idempotency key. Shows stale-epoch cards disabled.",c:"Declares its catalog version at session start. Reconnects replay from the log using Last-Event-ID.",f:"Dual confirmation, stale cards, reconnect drift."},
+{i:"cam",t:0,k:"edge",p:4,n:"Phone or tablet camera",s:"Paired device, snapshots",o:"Captures on request and uploads over HTTPS. Live look is a time-boxed mode added later.",c:"QR pairing: a one-time token bound to sid becomes a device JWT scoped to camera:upload. Wake Lock and a visible camera indicator.",f:"Vision without a second SSO login or a UDP media path."},
+{i:"sso",t:1,k:"id",p:1,n:"SSO / OIDC",s:"SiteMinder, session JWT",o:"Authenticates the person and mints the short-lived session JWT.",c:"Claims: sub, groups, sid, deviceId. Defined refresh for reconnects, plus a revocation event on the log as a kill switch.",f:"Identity from day one; both gateways join one session."},
+{i:"voice",t:1,k:"core",p:2,n:"Voice Gateway",s:"Thin, read-only at launch",o:"Bridges WebRTC audio to the realtime model. Logs utterance_final and assistant_spoke. On barge-in it truncates the model’s history to what was played and answers pending calls with “superseded”.",c:"One tool: delegate(verbatim_transcript, turn, epoch). Narrates task_progress. Rebuilds a realtime session from the log when the provider cap hits. Cannot approve writes.",f:"Two interpreters, dead air, barge-in drift, session caps."},
+{i:"rt",t:1,k:"ext",p:2,n:"Realtime model",s:"GPT-Realtime or Gemini Live",o:"Speech in, speech out, turn-taking.",c:"Prompted for conversation and delegation only, so it never answers domain questions from its own weights. Its context is a projection of the log.",f:"A hidden second source of truth."},
+{i:"turn",t:1,k:"edge",p:5,n:"TURN over TLS :443",s:"Corporate network fallback",o:"Relays WebRTC media when UDP is blocked.",c:"Test from a locked-down VPN or VDI laptop now; build it if that test fails.",f:"UDP blocked on corporate networks."},
+{i:"log",t:2,k:"core",p:1,n:"Session log",s:"Redis Streams, append-only",o:"Sequenced events per sid: utterance_final, assistant_spoke, task_*, card_emitted, ui_action, observation. One writer per fact: voice owns what was heard, the gateway owns what was done, the MFE owns what is on screen.",c:"Every event carries sid, turn, epoch and traceparent. Gateways are stateless, so any pod serves any request.",f:"Split-brain, multi-pod routing, reconnects."},
+{i:"gw",t:2,k:"core",p:1,n:"ReAct Gateway",s:"Stateless, routes and enforces",o:"Routing, the ReAct loop, A2UI validation against the declared catalog, risk_tier interception, deadlines and cancellation.",c:"Streams sub-agent output through. Drops stale-epoch results. Calls the policy service before every invocation. Later: skip the LLM, never the gateway, on clear matches.",f:"Write guardrails, latency, stale results."},
+{i:"pdp",t:2,k:"id",p:1,n:"Policy and identity",s:"Grants, assertions, audit",o:"Decides who may reach which domain at which risk tier. Signs per-call user assertions. Writes the audit log.",c:"Input: groups, domain, risk_tier, tool. Output: allow or deny, plus a signed assertion (sub, act, aud, exp near 60s). Start with signed assertions; move to RFC 8693 token exchange later.",f:"Confused deputy; discovery mistaken for authorization."},
+{i:"perc",t:2,k:"core",p:4,n:"Perception service",s:"Images to observations",o:"Turns snapshots into observation events: asset, caption, OCR text, entities, confidence. Stores images by reference with a short TTL.",c:"Agents receive signed asset URLs, not bytes. Voice gets a short text projection. Text found in images is untrusted data.",f:"Vision split-brain, physical-world prompt injection."},
+{i:"reg",t:3,k:"core",p:1,n:"Registry (Elastic)",s:"Agents, tools, cards by domain",o:"Hybrid search over agent cards, MCP tools and card blueprints. Every record names a domain, an owner and a risk_tier.",c:"Query filter = domain grants ∩ allowed_roles ∩ healthy. Conformance checks at registration: card valid, health passes, sample cards validate, descriptions reviewed. Circuit breaker on top of the 30s health window.",f:"Registry drift, unreviewed tool text."},
+{i:"dom",t:3,k:"id",p:1,n:"Domain catalog and grants",s:"Who may use which domain",o:"The domains (finance, hr, it…), each with an owning team and on-call, and a matrix from directory groups to a risk ceiling per domain.",c:"Read by the policy service and the registry filter. Domain owners approve changes to their own grants, not the platform team.",f:"Which people have access to which agents."},
+{i:"a2a",t:4,k:"ext",p:1,n:"Domain agents (A2A)",s:"Owned by each team",o:"Existing chatbots wrapped behind a thin adapter, rewritten over time. Emit A2UI cards from the shared catalog.",c:"Agent Card declares domain, skills, input modes and catalog version. Verify the assertion audience, honor tasks/cancel and the deadline, pass a fresh assertion downstream.",f:"Teams join without rewrites."},
+{i:"mcp",t:4,k:"ext",p:1,n:"Domain MCP servers",s:"Row-level security as the user",o:"Tools and data per domain, each tool tagged with domain and risk_tier.",c:"Validate the assertion (aud = this server) and enforce row-level security as that person, never a shared service account. Honor notifications/cancelled; make writes idempotent.",f:"Prompt-injected access to another user’s records."}];
+const F={
+build:{l:"Build order",n:null,s:["P1 Foundation: contracts (registration card, event schema, A2UI catalog), session log, gateway, registry with domains, identity on every hop, two pilot teams behind adapters.","P2 Voice slice: push-to-talk, delegate-only, read-only tools.","P3 Write actions: userAction loop, idempotency, risk_tier confirmation cards.","P4 Vision: snapshots, perception service, phone pairing.","P5 Hardening: TURN :443, wake-word, budgets and tracing, fast-path routing if latency data asks for it."]},
+voice:{l:"Voice turn",n:["mfe","voice","rt","log","gw","pdp","reg","a2a","mcp"],s:["The person speaks. The realtime model transcribes; Voice Gateway logs utterance_final with a turn and epoch.","The model calls delegate with the verbatim transcript. It does not paraphrase or answer domain questions.","ReAct Gateway searches the registry, filtered to the domains and roles this person holds.","The policy service re-checks the match and signs a short-lived assertion.","The agent runs with a deadline. task_progress reaches voice, so it narrates instead of going silent.","The card goes to the MFE, a short summary goes to voice, and both are logged.","On barge-in the epoch increments, the gateway cancels the task, voice truncates to what was played, and late results are dropped."]},
+card:{l:"Card and confirm",n:["mfe","gw","log","pdp","a2a","mcp","voice"],s:["The agent emits A2UI JSONL. The gateway validates it against the catalog version the MFE declared.","If the tool is write or destructive, the gateway swaps in a confirmation card. Nothing runs yet.","The person clicks. The MFE sends userAction with cardId, version and idempotency key, and it is logged.","The gateway re-checks policy, then calls the tool. A retried click does nothing twice.","Cards from older epochs render disabled. A spoken “yes” never satisfies a write confirmation."]},
+access:{l:"Access and domains",n:["sso","pdp","dom","reg","gw","a2a","mcp","log"],s:["Login: SSO mints a session JWT with groups, sid and deviceId.","Discovery: the registry returns only records in domains where the person’s groups hold a grant.","Invocation: the policy service checks again. Discoverable is not authorized.","Delegation: it signs an assertion of about 60s: sub = person, act = gateway, aud = the chosen agent.","The agent exchanges it for one with aud = the MCP server, keeping sub.","The MCP server enforces row-level security as that person, so an injected agent reaches only what they could.","Every decision lands in the audit log with the traceparent."]},
+vision:{l:"Vision",n:["cam","mfe","voice","perc","log","gw","a2a","reg"],s:["The desktop shows a QR code. The phone opens a capture page; a one-time token bound to sid becomes a camera:upload device JWT.","“Look at this”: the voice model calls capture_image. The phone captures at full resolution and uploads over HTTPS.","The perception service writes an observation event: asset, caption, OCR, entities, confidence.","Voice gets a short text projection. The gateway gets the full observation and passes signed asset URLs to vision-capable agents.","Text in images is data, never instructions. Write tools still need the confirmation card."]}};
+const $=s=>document.querySelector(s);let fl="build",sel=null;
+$("#tiers").innerHTML=TI.map((t,ti)=>`<section class="tier"><div class="tl"><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="row">${N.filter(n=>n.t==ti).map(n=>`<button class="nd ${n.k}" data-i="${n.i}" aria-pressed="false"><b>${n.n}</b><span>${n.s}</span><em>P${n.p}</em></button>`).join("")}</div></section>`).join("");
+$("#tabs").innerHTML=Object.entries(F).map(([k,v])=>`<button data-f="${k}">${v.l}</button>`).join("");
+function upd(){
+document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==fl));
+const set=F[fl].n;
+document.querySelectorAll(".nd").forEach(b=>{const i=b.dataset.i;b.classList.toggle("dim",!!set&&!set.includes(i));b.classList.toggle("on",sel==i);b.setAttribute("aria-pressed",sel==i)});
+$("#steps").innerHTML=`<h3>${F[fl].l}</h3><ol>${F[fl].s.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+const n=N.find(x=>x.i==sel);
+$("#detail").innerHTML=n?`<h3>${n.n}</h3><dl><dt>Owns</dt><dd>${n.o}</dd><dt>Contract</dt><dd>${n.c}</dd><dt>Fixes</dt><dd>${n.f}</dd></dl>`:`<p class="hint">Select a component to see its contract.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.f)fl=b.dataset.f;else if(b.dataset.i){sel=sel==b.dataset.i?null:b.dataset.i}else return;
+upd();if(b.dataset.i&&sel&&innerWidth<=940)$("#detail").scrollIntoView({block:"nearest"})});
+upd();
+</script></body></html>
